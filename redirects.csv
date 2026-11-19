@@ -1,0 +1,143 @@
+old_path,action,target,note
+# ---------------------------------------------------------------------------
+# fun4brain.ch URL inventory and disposition.
+#
+# Sources: wp_1154822_posts / _postmeta / _options from the MariaDB dump
+# (authoritative), cross-checked against the Wayback CDX index for
+# fun4brain.ch/* and the links in the archived HTML.
+#
+# Canonical host and scheme (wp_options.home / siteurl): https://fun4brain.ch
+# permalink_structure: /%postname%/  -> every page URL carries a trailing slash
+# WooCommerce bases (wp_options.woocommerce_permalinks):
+#   product_base=produkt, category_base=produkt-kategorie, tag_base=produkt-schlagwort
+#
+# action: keep | 301 | 410
+# A trailing /* in old_path means "this path and everything beneath it".
+# ---------------------------------------------------------------------------
+
+# --- Kept pages (exact paths, trailing slash, served 200) ------------------
+/,keep,,"Home. Front page; show_on_front=posts with a Divi Theme Builder body layout (post 61)."
+/eselspiel/,keep,,"Eselspiel. Content from product 25 + Theme Builder body layout 26. Moved here from /produkt/eselspiel/ by explicit owner decision."
+/kontakt/,keep,,"Kontakt (page 79). Plugin contact form replaced by Impressum contact details + mailto link."
+/datenschutzerklaerung/,keep,,"Datenschutzerklaerung (page 3); also wp_options.wp_page_for_privacy_policy."
+/impressum/,keep,,"Impressum (page 120)."
+/allgemeine-geschaeftsbedingungen/,keep,,"Allgemeine Geschaeftsbedingungen (page 108)."
+
+# --- Trailing-slash normalisation (WordPress 301s the slash-less form) -----
+/eselspiel,301,/eselspiel/,"WordPress trailing-slash convention."
+/kontakt,301,/kontakt/,"WordPress trailing-slash convention."
+/datenschutzerklaerung,301,/datenschutzerklaerung/,"WordPress trailing-slash convention."
+/impressum,301,/impressum/,"WordPress trailing-slash convention."
+/allgemeine-geschaeftsbedingungen,301,/allgemeine-geschaeftsbedingungen/,"WordPress trailing-slash convention."
+
+# --- The old product URL (judgment call, decided by the owner) -------------
+/produkt/eselspiel/,301,/eselspiel/,"JUDGMENT CALL: this was the live, indexed Eselspiel URL (product 25, WooCommerce product_base=produkt). Owner chose to serve the page at /eselspiel/ and 301 this path, accepting the URL change now that there is no shop."
+/produkt/eselspiel,301,/eselspiel/,"Slash-less variant of the old product URL."
+/produkt/,301,/eselspiel/,"Bare WooCommerce product base; never a real page."
+/produkt/*,301,/eselspiel/,"Any other product URL; Eselspiel was the only product ever published."
+
+# --- Shop surfaces that are gone: redirected to the closest kept page ------
+/shop/,301,/eselspiel/,"Shop catalogue (page 6). Eselspiel was the only product, so the product page is the closest kept content."
+/shop,301,/eselspiel/,"Slash-less variant."
+/produkt-kategorie/holzspiel/,301,/eselspiel/,"Product category 'Holzspiel' (1 product: Eselspiel)."
+/produkt-kategorie/unkategorisiert/,301,/eselspiel/,"Product category 'Unkategorisiert' (0 products)."
+/produkt-kategorie/*,301,/eselspiel/,"Any other product category URL."
+/produkt-schlagwort/*,301,/eselspiel/,"Product tag base; no product tags were ever created."
+
+# --- Transactional / account surfaces: gone for good ----------------------
+/warenkorb/,410,,"Cart (page 7). Shop removed; no equivalent content."
+/warenkorb,410,,"Slash-less variant."
+/kasse/,410,,"Checkout (page 8). Shop removed."
+/kasse,410,,"Slash-less variant."
+/mein-konto/,410,,"Customer account (page 9). Shop removed."
+/mein-konto,410,,"Slash-less variant."
+/mein-konto/*,410,,"Account subpages (lost-password, orders, edit-address, ...). Seen in CDX: /mein-konto/lost-password/."
+/rueckerstattung_rueckgaben/,410,,"Refund policy (page 10) was never published (post_status=draft), so it had no public URL."
+
+# --- WordPress core endpoints, feeds and API ------------------------------
+/feed/,410,,"Main RSS feed. No blog on the new site."
+/comments/feed/,410,,"Comment feed. Comments removed."
+/feed/*,410,,"Any other feed variant."
+/comments/*,410,,"Comment endpoints."
+/wp-json/,410,,"REST API root."
+/wp-json/*,410,,"Entire REST API, including the WooCommerce Store API paths seen in CDX."
+/wp-admin/,410,,"Admin UI."
+/wp-admin/*,410,,"Admin UI and admin-ajax.php."
+/wp-login.php,410,,"Login / registration."
+/xmlrpc.php,410,,"XML-RPC endpoint (was already 403 in the archive)."
+/wp-cron.php,410,,"WordPress cron endpoint."
+/wp-signup.php,410,,"Multisite signup endpoint."
+/wp-activate.php,410,,"Multisite activation endpoint."
+/wp-comments-post.php,410,,"Comment submission endpoint."
+/wp-trackback.php,410,,"Trackback endpoint."
+/wp-links-opml.php,410,,"Link OPML endpoint."
+/wp-mail.php,410,,"Post-by-email endpoint."
+/wp-includes/*,410,,"WordPress core assets (jQuery, block-library CSS, ...). No longer used."
+
+# --- Query-string permalinks (?page_id=N / ?p=N / ?attachment_id=N) -------
+# Matched on the query string, not the path; see internal/server/redirects.go.
+/?page_id=3,301,/datenschutzerklaerung/,"Non-pretty permalink for page 3."
+/?page_id=6,301,/eselspiel/,"Shop page 6 -> closest kept page."
+/?page_id=7,410,,"Cart page 7."
+/?page_id=8,410,,"Checkout page 8."
+/?page_id=9,410,,"Account page 9."
+/?page_id=10,410,,"Draft refund policy page 10; never public."
+/?page_id=79,301,/kontakt/,"Non-pretty permalink for page 79."
+/?page_id=108,301,/allgemeine-geschaeftsbedingungen/,"Non-pretty permalink for page 108."
+/?page_id=120,301,/impressum/,"Non-pretty permalink for page 120."
+/?p=25,301,/eselspiel/,"Non-pretty permalink for product 25."
+/?attachment_id=5,301,/,"Attachment: woocommerce-placeholder.png."
+/?attachment_id=12,301,/,"Attachment: site logo."
+/?attachment_id=32,301,/eselspiel/,"Attachment: eselspiel.jpg."
+/?attachment_id=40,301,/eselspiel/,"Attachment: eselspiel_produkt.jpg."
+/?attachment_id=45,301,/,"Attachment: old 16x16 logo."
+/?attachment_id=46,301,/,"Attachment: cropped 16x16 logo."
+/?attachment_id=47,301,/,"Attachment: cropped site logo."
+
+# --- Attachment pages (permalink = /<attachment-slug>/ for parentless media)
+/eselspiel-2/,301,/eselspiel/,"Attachment page for eselspiel.jpg (post 32)."
+/eselspiel_produkt/,301,/eselspiel/,"Attachment page for eselspiel_produkt.jpg (post 40)."
+/woocommerce-placeholder/,301,/,"Attachment page for the WooCommerce placeholder image (post 5)."
+/logo-farbig-zeichenflaeche-2/,301,/,"Attachment page for the site logo (post 12)."
+/fun4brain_logo_16px-x-16px_blau/,301,/,"Attachment page for the old 16x16 logo (post 45)."
+/cropped-fun4brain_logo_16px-x-16px_blau-png/,301,/,"Attachment page for the cropped 16x16 logo (post 46)."
+/cropped-logo-farbig-zeichenflaeche-2-png/,301,/,"Attachment page for the cropped site logo (post 47)."
+
+# --- Media files still referenced by kept pages ---------------------------
+# Decision: 301 to the new /static/... location rather than serving the old
+# paths. The new site has one canonical place for assets, the binary embeds
+# them under /static, and a 301 keeps image-search results and any hotlinks
+# working. See NOTES.md ("Old image URLs").
+/wp-content/uploads/2024/11/eselspiel.jpg,301,/static/img/eselspiel-spielsituation.jpg,"Hero image on Home."
+/wp-content/uploads/2024/11/eselspiel-1280x848.jpg,301,/static/img/eselspiel-spielsituation.jpg,"WordPress size variant."
+/wp-content/uploads/2024/11/eselspiel-980x649.jpg,301,/static/img/eselspiel-spielsituation.jpg,"WordPress size variant."
+/wp-content/uploads/2024/11/eselspiel-480x318.jpg,301,/static/img/eselspiel-spielsituation.jpg,"WordPress size variant."
+/wp-content/uploads/2024/11/eselspiel_produkt.jpg,301,/static/img/eselspiel-produkt.jpg,"Product image on Home and Eselspiel."
+/wp-content/uploads/2024/11/eselspiel_produkt-480x318.jpg,301,/static/img/eselspiel-produkt.jpg,"WordPress size variant."
+/wp-content/uploads/2024/11/Logo-Farbig-Zeichenflaeche-2.png,301,/static/img/fun4brain-logo.png,"Site logo in the header."
+/wp-content/uploads/2024/11/Logo-Farbig-Zeichenflaeche-2-100x100.png,301,/static/img/fun4brain-logo.png,"WordPress size variant."
+/wp-content/uploads/2024/11/cropped-Logo-Farbig-Zeichenflaeche-2-32x32.png,301,/static/favicon/favicon-32x32.png,"Favicon."
+/wp-content/uploads/2024/11/cropped-Logo-Farbig-Zeichenflaeche-2-180x180.png,301,/static/favicon/apple-touch-icon.png,"Apple touch icon."
+/wp-content/uploads/2024/11/cropped-Logo-Farbig-Zeichenflaeche-2-192x192.png,301,/static/favicon/icon-192x192.png,"Android icon."
+/wp-content/uploads/2024/11/cropped-Logo-Farbig-Zeichenflaeche-2-270x270.png,301,/static/favicon/icon-192x192.png,"MS tile icon; nearest kept size."
+/wp-content/uploads/*,410,,"Any other upload (unused media, further size variants)."
+/wp-content/et-cache/*,410,,"Divi CSS cache. Theme removed."
+/wp-content/plugins/*,410,,"Plugin assets (WooCommerce, honeypot, wpforms, ...). All plugins removed."
+/wp-content/themes/*,410,,"Divi theme assets. Theme removed."
+
+# --- Pre-WordPress site (custom PHP site, archived 2016-2018) -------------
+/base,301,/,"Old site home."
+/base/,301,/,"Old site home, slash variant."
+/base/contact,301,/kontakt/,"Old contact page."
+/base/events,301,/,"Old events page. No events page is kept; Home is the closest."
+/base/product/1,301,/eselspiel/,"Old Eselspiel product page."
+/base/product/*,301,/eselspiel/,"Any other old product id."
+/base/showcart,410,,"Old cart. No equivalent content."
+/base/*,410,,"Any other old-site route."
+/assets/fun4brain/img/eselspiel.jpg,301,/static/img/eselspiel-spielsituation.jpg,"Old-site hero image, same photo."
+/assets/fun4brain/img/eselspiel_produkt.jpg,301,/static/img/eselspiel-produkt.jpg,"Old-site product image, same photo."
+/assets/fun4brain/img/logo.png,301,/static/img/fun4brain-logo.png,"Old-site logo."
+/assets/fun4brain/img/favicons/favicon.ico,301,/favicon.ico,"Old-site favicon."
+/assets/fun4brain/img/favicons/*,301,/static/favicon/apple-touch-icon.png,"Old-site touch icons."
+/assets/fun4brain/img/*,410,,"Old-site images with no counterpart (gruppe.jpg, events/*.jpg)."
+/assets/*,410,,"Old-site CSS, JS and font files (materialize, wow.js, Roboto .eot/.ttf/.woff)."

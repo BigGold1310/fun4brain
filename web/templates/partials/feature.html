@@ -1,0 +1,11 @@
+{{ define "feature" }}
+{{/* One of the four Eselspiel highlights. Rendered under a section heading,
+     so the title is an <h3>. */}}
+<div class="flex flex-col items-center gap-2 p-4 text-center">
+  <span class="inline-flex size-12 items-center justify-center rounded-sm bg-brand-blue">
+    {{ icon .Icon "size-6 text-ink" }}
+  </span>
+  <h3 class="text-lg">{{ .Title }}</h3>
+  <p class="text-ink-muted">{{ .Text }}</p>
+</div>
+{{ end }}

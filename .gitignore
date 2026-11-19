@@ -1,0 +1,21 @@
+# Build output
+/bin/
+
+# Generated Tailwind stylesheet (built by `task css` / `task build`)
+/web/static/css/app.css
+
+# Machine/workspace specific mise config (copy from mise.local.toml.example)
+/mise.local.toml
+
+# Imported legacy site material (WordPress files + DB dump); never committed.
+# Contains customer orders and credentials from the old shop.
+/fun4brain.ch/
+
+# Tooling caches
+/.lycheecache
+/tmp/
+__pycache__/
+*.pyc
+
+# Taskfile
+.task/

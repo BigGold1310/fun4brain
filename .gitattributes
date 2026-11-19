@@ -1,0 +1,3 @@
+# Vendored Lucide icons, fetched verbatim by scripts/fetch-icons.sh
+# (task icons). Never hand-edited, so their diffs are noise.
+/web/icons/*.svg linguist-generated -diff

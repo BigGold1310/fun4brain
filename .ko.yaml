@@ -1,0 +1,18 @@
+# ko builds the container image straight from the Go code: `task image`.
+# https://ko.build/configuration/
+#
+# distroless static: no shell, no package manager, no libc. The binary embeds
+# its templates, assets and redirects.csv, so nothing else goes in the image.
+# The image user (uid 1000) is set with --image-user in Taskfile.yml.
+defaultBaseImage: gcr.io/distroless/static-debian12
+
+builds:
+  - id: fun4brain
+    main: ./cmd/web
+    env:
+      - CGO_ENABLED=0
+      - GOFLAGS=-mod=readonly
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w

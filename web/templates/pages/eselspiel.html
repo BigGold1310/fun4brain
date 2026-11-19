@@ -1,0 +1,177 @@
+{{ define "main" }}
+<!-- Content from the Divi Theme Builder body layout for products
+     (wp_posts ID 26) plus product 25's short description, price and stock
+     state. The add-to-cart button, the quantity selector, the breadcrumb,
+     the rating, the upsells and the related-products block are dropped.
+
+     The old page opened with the Spielsteine photo full-bleed. The home page
+     now does that, so this page opens with a plain heading block and puts the
+     product, price and stock state first instead. The four highlights moved
+     to the home page. -->
+<section class="bg-brand-blue-light">
+  <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 md:py-16">
+    <p class="text-sm font-medium tracking-wide text-brand-blue-dark uppercase">Legespiel aus Holz · 4–8 Spieler · 15–30 Min.</p>
+    <h1 class="mt-3 text-4xl leading-tight sm:text-5xl">Probieren Sie’s einfach aus!</h1>
+    <p class="mt-4 text-xl text-ink-muted">Spass garantiert, darauf geben wir unser Wort!</p>
+  </div>
+</section>
+
+<!-- Product facts. Price and stock state come from wp_postmeta on product 25.
+     There is no cart: the shop is not part of this site. -->
+<section class="mx-auto max-w-5xl px-4 pt-8 pb-4 sm:px-6">
+  <div class="grid gap-8 bg-wood-light p-6 md:grid-cols-2 md:items-center md:p-8">
+    <img
+      src="{{ asset "/static/img/eselspiel-produkt.jpg" }}"
+      alt="Das Eselspiel mit Baumwollbeutel, Spielanleitung und den nummerierten Spielsteinen aus Holzfaserplatten."
+      width="800"
+      height="530"
+      fetchpriority="high"
+      class="w-full rounded-sm bg-surface object-cover shadow-lg"
+    />
+    <div class="flex flex-col items-start gap-4">
+      <p class="text-ink-muted">
+        Ausführung mit schönen, handlichen Spielsteinen aus Holzfaserplatten. Das Spielzubehör
+        umfasst sechsmal die Spielsteine von 1 bis 20 sowie einen Eselstein (insgesamt 121
+        Spielsteine) und eine Spielanleitung verpackt in einem Baumwollbeutel.
+      </p>
+      <p class="text-3xl font-medium text-ink">{{ .Price }}</p>
+      {{ if .InStock }}
+      <p class="text-ink-muted">{{ .StockLabel }}</p>
+      {{ else }}
+      <p class="inline-flex items-center gap-2 bg-ink/10 px-3 py-1 text-sm font-medium text-ink">
+        {{ .StockLabel }}
+      </p>
+      <p class="text-ink-muted">
+        Haben Sie Fragen zum Eselspiel oder möchten Sie eines bestellen? Schreiben Sie uns –
+        Kontaktangaben finden Sie auf der Kontaktseite.
+      </p>
+      {{ template "button" (btnIcon "Kontakt aufnehmen" "/kontakt/" "blue" "mail") }}
+      {{ end }}
+    </div>
+  </div>
+</section>
+
+<!-- In-page navigation. Sticks just below the sticky site header so the long
+     rules stay easy to jump between. Plain anchor links, no JavaScript: the
+     link of the section currently being read is highlighted by CSS
+     scroll-driven animations (see .section-nav in input.css). -->
+<nav aria-label="Auf dieser Seite" class="section-nav sticky top-21 z-30 border-b border-border-subtle bg-surface/95 backdrop-blur">
+  <ul class="mx-auto flex max-w-3xl gap-1 overflow-x-auto px-4 sm:px-6">
+    <li><a href="#beschreibung" class="inline-flex min-h-11 items-center px-3 whitespace-nowrap text-ink decoration-brand-blue decoration-4 underline-offset-8 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">Beschreibung</a></li>
+    <li><a href="#ziel" class="inline-flex min-h-11 items-center px-3 whitespace-nowrap text-ink decoration-brand-blue decoration-4 underline-offset-8 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">Ziel</a></li>
+    <li><a href="#spielregeln" class="inline-flex min-h-11 items-center px-3 whitespace-nowrap text-ink decoration-brand-blue decoration-4 underline-offset-8 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">Spielregeln</a></li>
+  </ul>
+</nav>
+
+<section class="spy-beschreibung mx-auto max-w-3xl px-4 py-10 sm:px-6">
+  {{ template "section-heading" (sect "beschreibung" "Beschreibung" "h2") }}
+  <div class="mt-4 space-y-4 text-ink-muted">
+    <p>
+      Suchen Sie für die Familie zuhause oder im Urlaub, beim Spieleabend im Freundeskreis, als
+      Höhepunkt einer Feier ein lustiges und zugleich forderndes Legespiel mit klassischer
+      Spassgarantie?
+    </p>
+    <p>Dann haben wir das passende Produkt für Sie.</p>
+    <p>Nicht alles, was Spass macht, muss „digital“ sein.</p>
+    <p>
+      Unser Spiel ist analog, benötigt weder Internet noch irgendwelche lästigen Updates, sondern
+      nur etwas Zeit und die Bereitschaft zu lernen.
+    </p>
+  </div>
+</section>
+
+<section class="spy-ziel mx-auto max-w-3xl px-4 py-10 sm:px-6">
+  {{ template "section-heading" (sect "ziel" "Ziel" "h2") }}
+  <div class="mt-4 space-y-4 text-ink-muted">
+    <p>
+      Ziel des Spiels ist, die nummerierten Holz-Spielsteine auf 6 Türmen in die richtige
+      Reihenfolge zu bringen. Aber jeder Spieler verfolgt natürlich sein eigenes Ziel und kann sogar
+      "Strafsteine" vergeben! Und zwischendrin ist Geschick beim Umdrehen des Stapel-Turms gefragt.
+    </p>
+    <p class="text-lg font-medium text-ink">Spass - Spannung - Schadenfreude!</p>
+  </div>
+</section>
+
+<!-- Rules: text verbatim from the old page; only split into numbered steps,
+     and the long Spielablauf paragraph broken at sentence boundaries. -->
+<section class="spy-spielregeln bg-surface-muted">
+  <div class="mx-auto max-w-3xl px-4 py-12 sm:px-6 md:py-16">
+    {{ template "section-heading" (sect "spielregeln" "Spielregeln" "h2") }}
+    <p class="mt-4 text-lg text-ink-muted">
+      Die 121 Steine müssen aufgedeckt und in 6 Stapeln, beginnend mit 1 und endet mit 20, in
+      der Mitte des Spielfeldes geordnet sein.
+    </p>
+    <ol class="mt-10 space-y-10">
+      <li class="flex gap-5">
+        {{ template "tile" "1" }}
+        <div class="space-y-3 text-ink-muted">
+          <h3 class="text-xl text-ink">Vorbereitung</h3>
+          <p>
+            Dieses Spiel sollte mit mindestens 4 Spielern gespielt werden, nach oben ist
+            keine Grenze gesetzt. Die 121 Steine werden verdeckt auf dem Tisch verteilt.
+            In der Mitte sollte ein freier Platz für die 6 Stapel am Spielende verbleiben.
+          </p>
+        </div>
+      </li>
+      <li class="flex gap-5">
+        {{ template "tile" "2" }}
+        <div class="space-y-3 text-ink-muted">
+          <h3 class="text-xl text-ink">Spielablauf</h3>
+          <p>
+            Der erste Spieler nimmt einen Stein aus der Mitte und legt ihn offen vor sich
+            hin. Ist es eine «1», muss der Stein in die Mitte gelegt werden. Der Spieler
+            nimmt solange einen neuen Stein, bis er nicht mehr legen kann. Der
+            nachfolgende Spieler deckt einen Stein auf und schaut, ob er in der Mitte oder
+            bei einem seiner Mitspieler ablegen kann. Achtung: Die Mitte hat stets
+            Vorrang! In der Mitte gehen die Zahlen nur aufwärts, bei den Mitspielern auf-
+            und abwärts.
+          </p>
+          <p>
+            In allen weiteren Runden ist erhöhte Aufmerksamkeit geboten: Es gilt zu
+            überprüfen, ob der jeweils obenliegende Stein des eigenen offenen Stapels in
+            der Mitte oder bei einem der Mitspieler abzulegen ist. Ist dies nicht der
+            Fall, nimmt man einen Stein aus der Mitte.
+          </p>
+          <p>
+            Missachtet ein Spieler die Regel, zuerst die Mitte zu bedienen oder einen
+            seiner Mitspieler, ist sein Zug sofort beendet und er erhält von jedem
+            Mitspieler einen Stein vom verdeckten Stapel, den er auf seinem offenen Stapel
+            ablegt.
+          </p>
+          <p>
+            Wird der «Esel» aufgedeckt, darf der Stein nicht in der Mitte abgelegt werden,
+            sondern nur bei einem Mitspieler, sowie ausschliesslich auf einer «20», wobei
+            wiederum lediglich eine «20» dem Esel folgen darf.
+          </p>
+          <p>
+            So geht es reihum, bis alle sich in der Mitte befundene Steine aufgedeckt
+            sind.
+          </p>
+          <p>
+            Jetzt drehen alle Spieler, sobald sie am Zug sind, ihren offenen Stapel um und
+            bedienen sich von ihrem verdeckten Stapel. Sollte beim Wenden des Stapels die
+            Reihenfolge der Steine durcheinander geraten (Stapel auseinander fallen),
+            erhält der Spieler wieder von jedem Mitspieler einen Stein vom verdeckten
+            Stapel, den er auf den offenen Stapel ablegt.
+          </p>
+          <p>
+            Regelverstösse, die von den Mitspielern vor dem nächsten Zug nicht bemerkt
+            werden, dürfen nachfolgend nicht mehr geltend gemacht werden.
+          </p>
+        </div>
+      </li>
+      <li class="flex gap-5">
+        {{ template "tile" "3" }}
+        <div class="space-y-3 text-ink-muted">
+          <h3 class="text-xl text-ink">Spielende</h3>
+          <p>
+            Gewinner sind die Spieler, die ihre Steine losgeworden sind, nachdem in der
+            Mitte des Spieltisches keine verdeckten Steine mehr vorhanden sind. Verlierer
+            ist der Spieler, der am Ende den «Esel» und einen Rest Steine besitzt.
+          </p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+{{ end }}

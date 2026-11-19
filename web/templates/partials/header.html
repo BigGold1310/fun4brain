@@ -1,0 +1,56 @@
+{{ define "header" }}
+<!-- Logo left, navigation right, as on the old site. The old bar was solid
+     brand blue, but the logo itself is light blue and blue, so it nearly
+     disappeared on it. The bar is now white with a brand-blue rule along the
+     bottom, which keeps the colour recognisable and lets the logo stand out.
+     The cart counter and "Mein Konto" link are gone with the shop.
+     Sticky, so the navigation is always reachable. Its height (56px logo +
+     2 x 12px padding + 4px rule = 84px) is mirrored by top-21 on the
+     Eselspiel in-page nav and by scroll-padding-top in input.css. -->
+<header class="sticky top-0 z-40 border-b-4 border-brand-blue bg-surface">
+  <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+    <a
+      href="/"
+      class="inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+    >
+      <img
+        src="{{ asset "/static/img/fun4brain-logo.png" }}"
+        alt=""
+        width="142"
+        height="143"
+        class="h-14 w-auto"
+      />
+      <span class="sr-only">Fun4Brain – zur Startseite</span>
+    </a>
+
+    <!-- Desktop navigation -->
+    <nav aria-label="Hauptnavigation" class="hidden md:block">
+      <ul class="flex items-center gap-2">
+        {{ range .Nav }}
+        <li>{{ template "nav-link" . }}</li>
+        {{ end }}
+      </ul>
+    </nav>
+
+    <!-- Mobile navigation: <details>/<summary>, so it needs no JavaScript -->
+    <details class="group relative md:hidden">
+      <summary
+        class="inline-flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center border-2 border-ink px-3 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink [&::-webkit-details-marker]:hidden"
+      >
+        <span class="sr-only">Menü öffnen und schliessen</span>
+        {{ icon "menu" "size-6 group-open:hidden" }} {{ icon "x" "size-6 hidden group-open:block" }}
+      </summary>
+      <nav
+        aria-label="Hauptnavigation"
+        class="absolute right-0 z-40 mt-3 w-60 border-2 border-ink bg-surface p-2 shadow-lg"
+      >
+        <ul class="flex flex-col gap-1">
+          {{ range .Nav }}
+          <li>{{ template "nav-link" . }}</li>
+          {{ end }}
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
+{{ end }}

@@ -1,0 +1,36 @@
+{{ define "form-field" }}
+{{/* One labelled input of the contact form. Argument: server.FieldView.
+     An error sets aria-invalid, a red border and a message with an icon, so
+     the state is never shown by colour alone. */}}
+<div>
+  <label for="f-{{ .Name }}" class="block font-medium text-ink">{{ .Label }}</label>
+  {{ if .Multiline }}
+  <textarea
+    id="f-{{ .Name }}"
+    name="{{ .Name }}"
+    rows="7"
+    maxlength="{{ .MaxLen }}"
+    required
+    {{ if .Error }}aria-invalid="true" aria-describedby="f-{{ .Name }}-error"{{ end }}
+    class="mt-2 block w-full resize-y border-2 bg-surface px-3 py-2 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue {{ if .Error }}border-error{{ else }}border-ink-muted{{ end }}"
+  >{{ .Value }}</textarea>
+  {{ else }}
+  <input
+    id="f-{{ .Name }}"
+    name="{{ .Name }}"
+    type="{{ .Type }}"
+    value="{{ .Value }}"
+    maxlength="{{ .MaxLen }}"
+    autocomplete="{{ .Autocomplete }}"
+    required
+    {{ if .Error }}aria-invalid="true" aria-describedby="f-{{ .Name }}-error"{{ end }}
+    class="mt-2 block min-h-11 w-full border-2 bg-surface px-3 py-2 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue {{ if .Error }}border-error{{ else }}border-ink-muted{{ end }}"
+  />
+  {{ end }}
+  {{ if .Error }}
+  <p id="f-{{ .Name }}-error" class="mt-2 flex items-start gap-2 text-sm font-medium text-error">
+    {{ icon "circle-exclamation-point" "mt-0.5 size-4 shrink-0" }}<span>{{ .Error }}</span>
+  </p>
+  {{ end }}
+</div>
+{{ end }}

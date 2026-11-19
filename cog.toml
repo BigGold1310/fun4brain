@@ -1,0 +1,13 @@
+# cocogitto: versions come from conventional commits.
+# https://docs.cocogitto.io/reference/config.html
+#
+# CI only reads versions from here (`cog bump --dry-run`); the release tag is
+# created through the GitHub Releases API, so cog never commits or tags.
+tag_prefix = "v"
+
+# Merge commits ("Merge branch 'x' into 'main'") are not conventional commits.
+ignore_merge_commits = true
+
+# Only check commits after the latest release tag, so older history that
+# predates the convention does not fail `cog check`.
+from_latest_tag = true

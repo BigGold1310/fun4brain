@@ -1,0 +1,125 @@
+{{ define "main" }}
+<!-- Hero. Content from the Divi Theme Builder body layout (wp_posts ID 61):
+     slide image, slide heading, slide text and the "zum Eselspiel" button.
+     The photo is a full-width background banner with the text laid over it.
+     It is a real <img> (object-cover, absolutely positioned) rather than a CSS
+     background so it keeps its alt text and loads early as the LCP image. The
+     gradient darkens only the text side on desktop, so the Spielsteine stay
+     visible; on phones the text covers the tiles, so it is an even scrim. -->
+<section class="relative isolate overflow-hidden bg-ink">
+  <img
+    src="{{ asset "/static/img/eselspiel-spielsituation.jpg" }}"
+    alt="Die nummerierten Holz-Spielsteine des Eselspiels, verdeckt und offen auf einer dunklen Fläche verteilt."
+    width="1920"
+    height="1272"
+    fetchpriority="high"
+    class="absolute inset-0 -z-10 size-full object-cover"
+  />
+  <div class="absolute inset-0 -z-10 bg-black/55 md:bg-transparent md:bg-gradient-to-r md:from-black/75 md:via-black/40 md:to-transparent" aria-hidden="true"></div>
+  <div class="mx-auto flex min-h-[26rem] max-w-5xl items-center px-4 py-16 sm:px-6 md:min-h-[32rem] md:py-24">
+    <div class="flex max-w-xl flex-col items-start gap-5 text-white">
+      <h1 class="text-4xl leading-tight sm:text-5xl md:text-6xl">Eselspiel</h1>
+      <p class="text-xl sm:text-2xl">Schnell, fordernd, einfach und lustig!</p>
+      <div class="flex flex-wrap gap-3">
+        {{ template "button" (btnIcon "zum Eselspiel" "/eselspiel/" "primary" "arrow-right") }}
+        {{ template "button" (btnIcon "Spielregeln" "/eselspiel/#spielregeln" "on-dark" "book-open") }}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- The four highlights, right under the hero: the quickest pitch the site
+     has. Previously only on the Eselspiel page. -->
+<section aria-labelledby="auf-einen-blick" class="border-b border-border-subtle bg-surface">
+  <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+    <h2 id="auf-einen-blick" class="sr-only">Das Eselspiel auf einen Blick</h2>
+    <div class="grid grid-cols-2 gap-2 lg:grid-cols-4">
+      {{ template "feature" (feat "zap" "Schnell" "15 - 30 Min.") }}
+      {{ template "feature" (feat "brain" "Fordernd" "Fordert die Konzentration") }}
+      {{ template "feature" (feat "book-open" "Einfach" "Schnell erlernt") }}
+      {{ template "feature" (feat "users" "Lustig" "Spielspass für 4-8 Spieler") }}
+    </div>
+  </div>
+</section>
+
+<!-- Product teaser: product image left, heading, key facts, description and
+     button right, as on the old page, plus the price. -->
+<section class="mx-auto max-w-5xl px-4 py-16 sm:px-6 md:py-24">
+  <div class="grid gap-10 md:grid-cols-2 md:items-center">
+    <img
+      src="{{ asset "/static/img/eselspiel-produkt.jpg" }}"
+      alt="Das Eselspiel mit Baumwollbeutel, Spielanleitung und den nummerierten Spielsteinen aus Holzfaserplatten."
+      width="800"
+      height="530"
+      loading="lazy"
+      class="w-full rounded-sm object-cover shadow-lg"
+    />
+    <div class="flex flex-col items-start gap-5">
+      {{ template "section-heading" (sect "spiel-mit-kopf" "Eselspiel – Spiel mit Kopf" "h2") }}
+      <ul class="flex flex-wrap gap-2 text-sm font-medium" aria-label="Eckdaten">
+        <li class="bg-wood-light px-3 py-1">121 Holzsteine</li>
+        <li class="bg-wood-light px-3 py-1">4–8 Spieler</li>
+        <li class="bg-wood-light px-3 py-1">{{ .Price }}</li>
+      </ul>
+      <p class="text-lg text-ink-muted">
+        Das lustige Spiel aus Holz eignet sich für Treffen unter Freunden und Bekannten in geselliger
+        Runde und kann durch unkomplizierten Aufbau fast überall und immer gespielt werden.
+      </p>
+      {{ template "button" (btnIcon "zum Eselspiel" "/eselspiel/" "primary" "arrow-right") }}
+    </div>
+  </div>
+</section>
+
+<!-- "So geht's": the rules in three steps, condensed from the Spielanleitung
+     on the Eselspiel page. -->
+<section class="bg-brand-blue-light">
+  <div class="mx-auto max-w-5xl px-4 py-16 sm:px-6 md:py-24">
+    {{ template "section-heading" (sect "so-gehts" "So geht’s" "h2") }}
+    <ol class="mt-10 grid gap-10 md:grid-cols-3">
+      <li class="flex gap-4">
+        {{ template "tile" "1" }}
+        <div>
+          <h3 class="text-lg">Steine verdecken</h3>
+          <p class="mt-1 text-ink-muted">
+            Die 121 Holzsteine werden verdeckt auf dem Tisch verteilt – in der Mitte bleibt Platz für
+            sechs Stapel.
+          </p>
+        </div>
+      </li>
+      <li class="flex gap-4">
+        {{ template "tile" "2" }}
+        <div>
+          <h3 class="text-lg">Von 1 bis 20 stapeln</h3>
+          <p class="mt-1 text-ink-muted">
+            Reihum wird aufgedeckt und abgelegt: in der Mitte nur aufwärts, bei den Mitspielern auf-
+            und abwärts. Die Mitte hat stets Vorrang!
+          </p>
+        </div>
+      </li>
+      <li class="flex gap-4">
+        {{ template "tile" "3" }}
+        <div>
+          <h3 class="text-lg">Vorsicht, Esel!</h3>
+          <p class="mt-1 text-ink-muted">
+            Wer Regeln missachtet, kassiert Strafsteine. Verloren hat, wer am Ende den Esel behält.
+          </p>
+        </div>
+      </li>
+    </ol>
+    <p class="mt-10">
+      {{ template "button" (btnIcon "Alle Spielregeln" "/eselspiel/#spielregeln" "blue" "book-open") }}
+    </p>
+  </div>
+</section>
+
+<!-- Closing call to action. -->
+<section class="bg-brand-yellow">
+  <div class="mx-auto flex max-w-5xl flex-col items-start gap-5 px-4 py-12 sm:px-6 md:flex-row md:items-center md:justify-between">
+    <div>
+      <h2 class="text-2xl sm:text-3xl">Fragen oder Bestellung?</h2>
+      <p class="mt-2 text-lg">Schreiben Sie uns – wir melden uns zurück.</p>
+    </div>
+    {{ template "button" (btnIcon "Kontakt aufnehmen" "/kontakt/" "blue" "mail") }}
+  </div>
+</section>
+{{ end }}

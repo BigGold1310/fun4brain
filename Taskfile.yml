@@ -1,0 +1,140 @@
+# Project tasks. Run `task --list` to see them.
+#
+# Tools are pinned and installed by mise (mise.toml); task itself is one of
+# them. mise also activates the [env] from mise.toml / mise.local.toml, so run
+# these from a mise-activated shell (or prefix with `mise exec --`).
+version: "3"
+
+vars:
+  CSS_IN: web/static/css/input.css
+  CSS_OUT: web/static/css/app.css
+  BIN: bin/fun4brain
+  GO_DIRS: cmd internal scripts
+
+tasks:
+  default:
+    cmds:
+      - task --list
+    silent: true
+
+  css:
+    desc: Build the Tailwind stylesheet once (minified)
+    # No sources/generates: Tailwind scans templates *and* Go files for class
+    # names, and a full build takes well under a second, so always run it.
+    cmds:
+      - tailwindcss --input {{.CSS_IN}} --output {{.CSS_OUT}} --minify
+
+  css:watch:
+    desc: Rebuild the Tailwind stylesheet on change
+    cmds:
+      # =always: keep watching even when stdin is not a terminal (e.g. as a
+      # parallel dep of `dev`), where plain --watch exits on stdin EOF.
+      - tailwindcss --input {{.CSS_IN}} --output {{.CSS_OUT}} --watch=always
+
+  dev:
+    desc: Tailwind watcher plus a server that restarts on Go / redirects.csv changes
+    summary: |
+      Runs css:watch and dev:server in parallel; Ctrl-C stops both.
+      In ENV=dev templates, CSS and icons are read from disk on each request,
+      so only Go code and the embedded redirects.csv need a restart.
+    deps:
+      - css:watch
+      # `watch: true` only takes effect for the top-level task, not for a dep,
+      # so the server gets its own `task --watch` process.
+      - task: exec
+        vars: { CMD: "{{.TASK_EXE}} --watch dev:server" }
+
+  exec:
+    internal: true
+    cmds:
+      - "{{.CMD}}"
+
+  dev:server:
+    desc: Run the server with ENV=dev, restarting it when Go code changes
+    watch: true
+    # Always rebuild on (re)start; sources are only used as the watch list.
+    method: none
+    sources:
+      - "*.go"
+      - cmd/**/*.go
+      - internal/**/*.go
+      - web/*.go
+      - redirects.csv
+      - go.mod
+      - go.sum
+      - exclude: "**/*_test.go"
+    env:
+      ENV: '{{.ENV | default "dev"}}'
+    cmds:
+      - go build -o bin/dev/fun4brain ./cmd/web
+      - ./bin/dev/fun4brain
+
+  build:
+    desc: Build the stylesheet, then the single self-contained binary
+    deps: [css]
+    cmds:
+      - go build -trimpath -ldflags "-s -w" -o {{.BIN}} ./cmd/web
+
+  image:
+    desc: Build the container image with ko (uid 1000) and push it to $KO_DOCKER_REPO
+    summary: |
+      ko builds ./cmd/web straight into a distroless image; see .ko.yaml.
+      KO_DOCKER_REPO is the target repository, e.g. registry.example/fun4brain,
+      or ko.local/fun4brain to load into the local Docker daemon instead of
+      pushing (one platform only: PLATFORMS=linux/arm64).
+      Extra ko flags go after --, e.g. `task image -- --tags=v1.2.0`.
+    deps: [css]
+    requires:
+      vars: [KO_DOCKER_REPO]
+    vars:
+      PLATFORMS: '{{.PLATFORMS | default "linux/amd64,linux/arm64"}}'
+    cmds:
+      - ko build --bare --image-user=1000 --platform={{.PLATFORMS}} {{.CLI_ARGS}} ./cmd/web
+
+  run:
+    desc: Build and run the server
+    deps: [build]
+    cmds:
+      - ./{{.BIN}}
+
+  test:
+    desc: Run the Go test suite
+    deps: [css]
+    cmds:
+      - go test ./...
+
+  lint:
+    desc: Run golangci-lint, go vet and a gofmt formatting check
+    cmds:
+      - golangci-lint run ./...
+      - go vet ./...
+      - cmd: |
+          unformatted="$(gofmt -l {{.GO_DIRS}})"
+          if [ -n "$unformatted" ]; then echo "gofmt needed:"; echo "$unformatted"; exit 1; fi
+        silent: true
+
+  fmt:
+    desc: Format all Go code with gofmt
+    cmds:
+      - gofmt -w {{.GO_DIRS}}
+
+  icons:
+    desc: Download the Lucide icons the site uses into web/icons
+    cmds:
+      - bash scripts/fetch-icons.sh
+
+  images:
+    desc: Optimize the images in web/static/img (oxipng for PNG, Go re-encode for JPEG)
+    cmds:
+      - bash scripts/optimize-images.sh
+
+  links:
+    desc: Start the server on a spare port and check every link with lychee
+    cmds:
+      - bash scripts/check-links.sh
+
+  check:
+    desc: "Full gate: lint, test, build and link check"
+    deps: [lint, test, build]
+    cmds:
+      - task: links

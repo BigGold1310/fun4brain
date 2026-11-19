@@ -1,0 +1,35 @@
+{{ define "footer" }}
+<!-- Copyright left, legal links right, as on the old site. A blue bar like
+     the old footer, darkened so white text reaches 4.5:1 (white on the light
+     #03a9f4 does not), with a brand-blue rule on top mirroring the header. -->
+<footer class="mt-auto border-t-4 border-brand-blue bg-brand-blue-dark">
+  <div
+    class="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6 sm:px-6 md:flex-row md:items-center md:justify-between"
+  >
+    <p class="font-medium text-white">&copy; {{ .Year }} Fun4Brain</p>
+
+    <nav aria-label="Rechtliches">
+      <ul class="flex flex-col gap-1 md:flex-row md:flex-wrap md:items-center md:gap-x-6">
+        {{ range .Footer }}
+        <li>
+          {{ if .Current }}
+          <a
+            href="{{ .Path }}"
+            aria-current="page"
+            class="inline-flex min-h-11 items-center font-medium text-white underline decoration-white decoration-2 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >{{ .Label }}</a
+          >
+          {{ else }}
+          <a
+            href="{{ .Path }}"
+            class="inline-flex min-h-11 items-center text-white/85 underline underline-offset-4 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
+            >{{ .Label }}</a
+          >
+          {{ end }}
+        </li>
+        {{ end }}
+      </ul>
+    </nav>
+  </div>
+</footer>
+{{ end }}

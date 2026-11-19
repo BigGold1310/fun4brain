@@ -1,0 +1,29 @@
+# Installs mise and the tools listed in $MISE_CI_TOOLS (set at workflow
+# level), shared by every job in ci.yml. Tools come from mise.toml, exactly
+# as on a developer machine.
+name: Setup mise
+description: Install mise and the pinned CI tools, with caching
+
+runs:
+  using: composite
+  steps:
+    - name: Cache mise data
+      uses: actions/cache@v4
+      with:
+        path: .cache/
+        key: ${{ runner.os }}-mise-${{ hashFiles('mise.toml') }}
+
+    - name: Install mise and CI tools
+      shell: bash
+      run: |
+        case "$(uname -m)" in
+          x86_64) arch=x64 ;;
+          aarch64) arch=arm64 ;;
+          *) echo "unsupported arch $(uname -m)"; exit 1 ;;
+        esac
+        curl -fsSL -o /usr/local/bin/mise \
+          "https://github.com/jdx/mise/releases/download/${MISE_VERSION}/mise-${MISE_VERSION}-linux-${arch}"
+        chmod +x /usr/local/bin/mise
+        echo "$MISE_DATA_DIR/shims" >> "$GITHUB_PATH"
+        mise install $MISE_CI_TOOLS
+        mise env -s bash | sed 's/^export //' >> "$GITHUB_ENV"

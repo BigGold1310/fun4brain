@@ -1,0 +1,9 @@
+{{ define "main" }}
+<section class="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+  <h1 class="text-3xl leading-tight sm:text-4xl">Da ist etwas schiefgelaufen</h1>
+  <p class="mt-4 text-lg text-ink-muted">
+    Auf dem Server ist ein Fehler aufgetreten. Bitte versuchen Sie es später noch einmal.
+  </p>
+  <div class="mt-8">{{ template "button" (btnIcon "Zur Startseite" "/" "primary" "arrow-right") }}</div>
+</section>
+{{ end }}

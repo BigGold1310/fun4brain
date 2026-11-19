@@ -1,0 +1,105 @@
+{{ define "main" }}
+<!-- The old Kontakt page (wp_posts ID 79) was a Divi contact form
+     ([et_pb_contact_form]) and nothing else: it published no contact details
+     of its own. The form below keeps its five field labels verbatim. The
+     address and e-mail beside it are the ones the old site did publish, taken
+     verbatim from the Impressum (wp_posts ID 120). Without SMTP configuration
+     the form is off and only the details are shown; see NOTES.md. -->
+<section class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+  <h1 class="text-3xl leading-tight sm:text-4xl">Kontakt</h1>
+  <p class="mt-4 max-w-3xl text-lg text-ink-muted">
+    {{ if .Form }}
+    Haben Sie eine Frage zum Eselspiel oder möchten Sie eines bestellen? Schreiben Sie uns über das
+    Formular oder per E-Mail – wir melden uns zurück.
+    {{ else }}
+    Haben Sie eine Frage zum Eselspiel oder möchten Sie eines bestellen? Schreiben Sie uns eine
+    E-Mail – wir melden uns zurück.
+    {{ end }}
+  </p>
+
+  <div class="mt-10 grid gap-10 {{ if .Form }}md:grid-cols-3{{ end }}">
+    {{ with .Form }}
+    <div class="md:col-span-2">
+      {{ template "section-heading" (sect "kontaktformular" "Nachricht senden" "h2") }}
+
+      {{ if .Sent }}
+      <div role="status" class="mt-8 flex items-start gap-3 bg-brand-blue-light p-6">
+        {{ icon "circle-check" "mt-0.5 size-6 shrink-0 text-brand-blue-dark" }}
+        <div>
+          <p class="text-lg font-medium text-ink">Vielen Dank für Ihre Nachricht.</p>
+          <p class="mt-1 text-ink-muted">Sie ist bei uns angekommen. Wir melden uns so bald wie möglich.</p>
+        </div>
+      </div>
+      {{ else }}
+
+      {{ if or .FormError .ErrorList }}
+      <div role="alert" class="mt-8 border-l-4 border-error bg-surface-muted p-5">
+        <p class="flex items-start gap-2 font-medium text-error">
+          {{ icon "circle-exclamation-point" "mt-0.5 size-5 shrink-0" }}
+          <span>{{ if .FormError }}{{ .FormError }}{{ else }}Bitte prüfen Sie Ihre Angaben.{{ end }}</span>
+        </p>
+        {{ if .ErrorList }}
+        <ul class="mt-3 list-disc space-y-1 pl-9 text-ink">
+          {{ range .ErrorList }}
+          <li>
+            <a href="#f-{{ .Field }}" class="text-brand-blue-dark underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue">{{ .Label }}</a>: {{ .Message }}
+          </li>
+          {{ end }}
+        </ul>
+        {{ end }}
+      </div>
+      {{ end }}
+
+      <form method="post" action="/kontakt/#kontaktformular" class="relative mt-8 space-y-6">
+        <input type="hidden" name="t" value="{{ .Token }}" />
+
+        <div class="grid gap-6 sm:grid-cols-2">
+          {{ template "form-field" (.Field "vorname") }}
+          {{ template "form-field" (.Field "name") }}
+        </div>
+        {{ template "form-field" (.Field "email") }}
+        {{ template "form-field" (.Field "betreff") }}
+        {{ template "form-field" (.Field "nachricht") }}
+
+        <!-- Honeypot: off-screen rather than display:none, so bots that skip
+             hidden fields still see it. People never reach it. -->
+        <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+          <label for="f-website">Website (bitte leer lassen)</label>
+          <input id="f-website" type="text" name="website" value="" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <p class="text-sm text-ink-muted">
+          Alle Felder sind Pflichtfelder. Ihre Angaben verwenden wir nur, um Ihre Anfrage zu beantworten.
+        </p>
+
+        <button type="submit" class="{{ buttonClass "primary" }}">Senden{{ icon "send" "size-5" }}</button>
+      </form>
+      {{ end }}
+    </div>
+    {{ end }}
+
+    <aside class="{{ if .Form }}self-start{{ end }} border border-border-subtle bg-surface-muted p-6" aria-label="Kontaktangaben">
+      <h2 class="text-xl">Adresse</h2>
+      <p class="mt-3 flex items-start gap-3 text-ink-muted">
+        {{ icon "map-pin" "mt-1 size-5 shrink-0 text-ink" }}
+        <span>
+          {{ .Contact.Company }} ({{ .Contact.LegalKind }})<br />
+          {{ .Contact.Owner }}<br />
+          {{ .Contact.Street }}<br />
+          {{ .Contact.Postcode }} {{ .Contact.Town }}
+        </span>
+      </p>
+
+      <h2 class="mt-8 text-xl">E-Mail</h2>
+      <p class="mt-3">
+        <a
+          href="mailto:{{ .Contact.Email }}"
+          class="inline-flex min-h-11 items-center gap-2 break-all text-brand-blue-dark underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+        >
+          {{ icon "mail" "size-5 shrink-0" }}{{ .Contact.Email }}
+        </a>
+      </p>
+    </aside>
+  </div>
+</section>
+{{ end }}

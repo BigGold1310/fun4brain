@@ -1,0 +1,42 @@
+# Copy to mise.local.toml (gitignored) and adjust to your machine.
+#
+#   cp mise.local.toml.example mise.local.toml
+#
+# The Go app reads configuration from environment variables only: there is no
+# .env file and no config-parsing library. In production these same variables
+# come from the host environment, not from this file.
+
+[env]
+# dev | prod
+#   dev  -> templates are read from disk, so edits show without a rebuild
+#   prod -> templates and assets are served from the embedded FS
+ENV = "dev"
+
+# Address the HTTP server listens on.
+ADDR = "127.0.0.1:8080"
+
+# Absolute base URL used for canonical links, Open Graph URLs and sitemap.xml.
+# Must have no trailing slash. In production this is https://fun4brain.ch
+BASE_URL = "http://localhost:8080"
+
+# --- Contact form (optional) ---
+# Without SMTP_HOST (and ENV=dev) the form is shown, but messages are only
+# written to the server log. In prod, no SMTP_HOST means no form. The old site sent through
+# Infomaniak: mail.infomaniak.com, port 465, login contact@fun4brain.ch.
+# Never put the real password in a file; export it in your shell instead.
+# SMTP_HOST = "mail.infomaniak.com"
+# SMTP_PORT = "465"
+# SMTP_USERNAME = "contact@fun4brain.ch"
+# MAIL_FROM = "contact@fun4brain.ch"
+# MAIL_TO = "contact@fun4brain.ch"
+
+# --- Paths used only by the one-off extraction/inventory helpers in scripts/ ---
+# These are not read by the web server. Point them at your local copy of the
+# old WordPress site if you want to re-run the content extraction.
+OLD_SITE_DUMP = "./fun4brain.ch/7a6bh0_WP11548221794975009.gz"
+OLD_SITE_FILES = "./fun4brain.ch/sites.zip"
+
+# --- Optional overrides ---
+# Pin a different toolchain locally without touching the committed mise.toml:
+# [tools]
+# go = "1.27.3"

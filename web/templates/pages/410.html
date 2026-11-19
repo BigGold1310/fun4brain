@@ -1,0 +1,13 @@
+{{ define "main" }}
+<section class="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+  <h1 class="text-3xl leading-tight sm:text-4xl">Diese Seite gibt es nicht mehr</h1>
+  <p class="mt-4 text-lg text-ink-muted">
+    Der Onlineshop von Fun4Brain wurde eingestellt. Warenkorb, Kasse, Kundenkonto und Anmeldung
+    gibt es nicht mehr. Das Eselspiel stellen wir weiterhin vor.
+  </p>
+  <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+    {{ template "button" (btnIcon "Zum Eselspiel" "/eselspiel/" "primary" "arrow-right") }}
+    {{ template "button" (btn "Kontakt" "/kontakt/" "secondary") }}
+  </div>
+</section>
+{{ end }}

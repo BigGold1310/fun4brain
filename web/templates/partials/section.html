@@ -1,0 +1,9 @@
+{{ define "section-heading" }}
+{{ if eq .Level "h1" }}
+<h1 id="{{ .ID }}" class="text-3xl leading-tight sm:text-4xl">{{ .Heading }}</h1>
+{{ else if eq .Level "h3" }}
+<h3 id="{{ .ID }}" class="text-xl leading-snug sm:text-2xl">{{ .Heading }}</h3>
+{{ else }}
+<h2 id="{{ .ID }}" class="text-2xl leading-snug after:mt-3 after:block after:h-1 after:w-12 after:bg-brand-blue sm:text-3xl">{{ .Heading }}</h2>
+{{ end }}
+{{ end }}

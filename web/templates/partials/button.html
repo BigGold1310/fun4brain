@@ -1,0 +1,5 @@
+{{ define "button" }}
+<a href="{{ .Href }}" class="{{ buttonClass .Variant }}"
+  >{{ .Label }}{{ if .Icon }}{{ icon .Icon "size-5" }}{{ end }}</a
+>
+{{ end }}

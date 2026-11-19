@@ -1,0 +1,13 @@
+[tools]
+go             = "1.27.4"
+"aqua:tailwindlabs/tailwindcss" = "4.3.5"
+cocogitto      = "7.0.0"
+golangci-lint  = "2.15.0"
+ko             = "0.19.1"
+lychee         = "0.24.2"
+oxipng         = "10.2.1"
+task           = "3.54.0"
+
+[env]
+GOFLAGS = "-mod=readonly"
+CGO_ENABLED = "0"

@@ -1,0 +1,144 @@
+# CI: test, version and build the container image with ko.
+#
+# Two kinds of run:
+#
+#   pull request  test, check commit messages, build a pre-release image
+#                  <current>-<branch slug>.<run id>, e.g. 0.3.1-new-header.4711
+#   main           test, compute the next version from the conventional commits
+#                  (cocogitto), build the image tagged <version> and latest,
+#                  then create the Git tag v<version> as a GitHub release.
+#                  If only docs:/chore:/... commits landed, nothing is released.
+#
+# Images go to this repository's GitHub Container Registry package
+# (ghcr.io/<owner>/<repo>). Tools come from mise.toml, exactly as on a
+# developer machine (see .github/actions/setup-mise).
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+env:
+  MISE_VERSION: v2026.11.9
+  MISE_DATA_DIR: ${{ github.workspace }}/.cache/mise
+  MISE_CACHE_DIR: ${{ github.workspace }}/.cache/mise-cache
+  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+  MISE_YES: "1"
+  GOCACHE: ${{ github.workspace }}/.cache/go-build
+  GOMODCACHE: ${{ github.workspace }}/.cache/go-mod
+  # Only the tools CI needs; linters and image tools stay local.
+  MISE_CI_TOOLS: go aqua:tailwindlabs/tailwindcss task ko cocogitto
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ci-test-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-mise
+      - run: task test
+
+  # Pull requests only: every commit must be a conventional commit, otherwise
+  # the version on main cannot be computed from them.
+  commits:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ci-commits-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-mise
+      - run: cog check --ignore-merge-commits "${{ github.event.pull_request.base.sha }}..HEAD"
+
+  version:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ci-version-${{ github.ref }}
+      cancel-in-progress: true
+    outputs:
+      VERSION: ${{ steps.version.outputs.VERSION }}
+      RELEASE: ${{ steps.version.outputs.RELEASE }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # cog needs the full history and all tags
+      - uses: ./.github/actions/setup-mise
+      - name: Compute branch slug
+        id: slug
+        run: |
+          ref="${{ github.head_ref || github.ref_name }}"
+          slug="$(echo "$ref" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//' | cut -c1-63)"
+          echo "slug=$slug" >> "$GITHUB_OUTPUT"
+      - name: Compute version
+        id: version
+        env:
+          REF_SLUG: ${{ steps.slug.outputs.slug }}
+          BUILD_ID: ${{ github.run_id }}
+        run: |
+          mode=release
+          if [ "${{ github.event_name }}" = "pull_request" ]; then mode=pre; fi
+          bash scripts/ci-version.sh "$mode" version.env
+          cat version.env >> "$GITHUB_OUTPUT"
+
+  build-image:
+    needs: [test, version]
+    if: needs.version.outputs.VERSION != ''
+    runs-on: ubuntu-latest
+    # Pushes to the registry: do not cancel half-way on main (no concurrency
+    # group here, unlike the jobs above).
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-mise
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push image
+        env:
+          VERSION: ${{ needs.version.outputs.VERSION }}
+          RELEASE: ${{ needs.version.outputs.RELEASE }}
+        run: |
+          image_repo="ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')"
+          tags="$VERSION"
+          if [ "$RELEASE" = "true" ]; then tags="$tags,latest"; fi
+          KO_DOCKER_REPO="$image_repo" task image -- --tags="$tags"
+
+  # main only: tag the commit v<version> and create a GitHub release for it.
+  # Runs after the image is pushed, so a tag always has an image.
+  release:
+    needs: [build-image, version]
+    if: github.ref == 'refs/heads/main' && needs.version.outputs.RELEASE == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ci-release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-mise
+      - name: Create tag and release
+        env:
+          VERSION: ${{ needs.version.outputs.VERSION }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image_repo="ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')"
+          tag="v${VERSION}"
+          notes="$(cog changelog "$(cog get-version --tag 2>/dev/null)..HEAD" 2>/dev/null || true)"
+          notes="$(printf '%s\n\nImage: `%s:%s`\n' "$notes" "$image_repo" "$VERSION")"
+          gh release create "$tag" \
+            --title "$tag" \
+            --target "${{ github.sha }}" \
+            --notes "$notes"

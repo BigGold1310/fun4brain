@@ -1,0 +1,19 @@
+{{ define "nav-link" }}
+{{/* Black on white in the header and in the mobile menu. The current page
+     gets a brand-blue underline plus medium weight, so it is not marked by
+     colour alone. */}}
+{{ if .Current }}
+<a
+  href="{{ .Path }}"
+  aria-current="page"
+  class="inline-flex min-h-11 w-full items-center px-3 py-2 font-medium text-ink underline decoration-brand-blue decoration-4 underline-offset-8 md:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+  >{{ .Label }}</a
+>
+{{ else }}
+<a
+  href="{{ .Path }}"
+  class="inline-flex min-h-11 w-full items-center px-3 py-2 text-ink transition-colors hover:underline hover:decoration-brand-blue hover:decoration-2 hover:underline-offset-8 md:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink motion-reduce:transition-none"
+  >{{ .Label }}</a
+>
+{{ end }}
+{{ end }}
